@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Skill, Profile } from "@shared/schema";
-import { Star, Code, User, Settings, Github, Linkedin, Mail } from "lucide-react";
-import ModernSkillCard from "@/components/modern-skill-card";
+import ProfileHeader from "@/components/profile-header";
+import SkillsNavigation from "@/components/skills-navigation";
+import SkillSection from "@/components/skill-section";
 
 export default function Home() {
   const [activeFilter, setActiveFilter] = useState<"all" | "soft" | "hard">("all");
@@ -22,174 +23,67 @@ export default function Home() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="relative">
-          <div className="w-16 h-16 border-4 border-muted rounded-full animate-spin"></div>
-          <div className="w-16 h-16 border-4 border-transparent border-t-blue-500 rounded-full animate-spin absolute inset-0"></div>
-        </div>
+      <div className="min-h-screen bg-dark-bg flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-secondary"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
-      {/* Enhanced Background */}
-      <div className="fixed inset-0 bg-gradient-to-br from-background via-slate-950 to-slate-900"></div>
-      <div className="fixed inset-0 gradient-radial opacity-30"></div>
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-blue-500/20 to-transparent rounded-full blur-3xl"></div>
+    <div className="bg-dark-bg font-inter text-slate-100 min-h-screen">
+      {/* Background Pattern */}
+      <div className="fixed inset-0 bg-gradient-to-br from-dark-bg via-slate-900 to-dark-surface"></div>
+      <div className="fixed inset-0 opacity-50">
+        <div className="absolute inset-0" style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23334155' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+        }}></div>
+      </div>
       
       <div className="relative z-10">
-        {/* Header */}
-        <header className="container mx-auto px-6 py-16 text-center">
-          <div className="animate-fade-in">
-            {/* Floating Icon */}
-            <div className="inline-flex items-center justify-center w-24 h-24 mb-8 relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-500 to-amber-500 rounded-2xl rotate-6 animate-float-slow opacity-20"></div>
-              <div className="relative bg-gradient-to-br from-blue-500 to-amber-500 p-6 rounded-2xl animate-glow">
-                <Code className="w-12 h-12 text-white" />
-              </div>
-            </div>
-            
-            {/* Title */}
-            <h1 className="text-6xl font-bold text-gradient mb-6 tracking-tight" data-testid="text-title">
-              {profile?.title || "Desenvolvedor de software"}
-            </h1>
-            
-            {/* Seniority Badge */}
-            <div className="inline-flex items-center gap-2 glass-card px-6 py-3 rounded-full mb-8">
-              <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
-              <span className="text-lg font-medium text-gradient-alt" data-testid="text-seniority">
-                Senioridade: {profile?.seniority || "Júnior 2"}
-              </span>
-            </div>
+        <ProfileHeader profile={profile} />
+        
+        <SkillsNavigation 
+          activeFilter={activeFilter}
+          onFilterChange={setActiveFilter}
+        />
 
-            {/* Skills Level Indicators */}
-            <div className="flex justify-center gap-2 mb-12">
-              {[1, 2, 3, 4, 5, 6].map((level, index) => (
-                <div
-                  key={level}
-                  className={`w-3 h-3 rounded-full transition-all duration-500 ${
-                    index < 2 
-                      ? 'bg-amber-400 animate-pulse-subtle' 
-                      : 'bg-slate-700'
-                  }`}
-                  style={{ animationDelay: `${index * 0.2}s` }}
-                />
-              ))}
-            </div>
-          </div>
-        </header>
-
-        {/* Navigation */}
-        <nav className="container mx-auto px-6 mb-16">
-          <div className="flex justify-center gap-4">
-            {[
-              { key: "all" as const, label: "Todas as Skills", icon: Settings },
-              { key: "soft" as const, label: "SoftSkills", icon: User },
-              { key: "hard" as const, label: "HardSkills", icon: Code },
-            ].map((filter) => {
-              const IconComponent = filter.icon;
-              return (
-                <button
-                  key={filter.key}
-                  onClick={() => setActiveFilter(filter.key)}
-                  className={`nav-pill px-8 py-4 rounded-full font-medium flex items-center gap-3 text-lg ${
-                    activeFilter === filter.key ? 'active' : ''
-                  }`}
-                  data-testid={`button-filter-${filter.key}`}
-                >
-                  <IconComponent className="w-5 h-5" />
-                  {filter.label}
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-
-        {/* Skills Grid */}
-        <main className="container mx-auto px-6 pb-16">
-          <div className="grid lg:grid-cols-2 gap-8 max-w-7xl mx-auto">
-            {/* Soft Skills Section */}
+        <main className="container mx-auto px-6 pb-12">
+          <div className="grid lg:grid-cols-2 gap-8">
             {(activeFilter === "all" || activeFilter === "soft") && (
-              <section className="animate-slide-up">
-                <div className="mb-8">
-                  <h2 className="text-4xl font-bold text-gradient mb-3 flex items-center gap-3" data-testid="text-section-title-softskills">
-                    <User className="w-8 h-8" />
-                    SoftSkills
-                  </h2>
-                  <p className="text-xl text-muted-foreground" data-testid="text-section-description-softskills">
-                    Habilidades comportamentais e interpessoais
-                  </p>
-                </div>
-
-                <div className="space-y-6">
-                  {softSkills.map((skill, index) => (
-                    <ModernSkillCard 
-                      key={skill.id} 
-                      skill={skill} 
-                      index={index}
-                    />
-                  ))}
-                </div>
-              </section>
+              <SkillSection
+                title="Soft Skills"
+                description="Habilidades comportamentais e interpessoais"
+                skills={softSkills}
+                icon="users"
+                iconColor="text-secondary"
+              />
             )}
             
-            {/* Hard Skills Section */}
             {(activeFilter === "all" || activeFilter === "hard") && (
-              <section className="animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                <div className="mb-8">
-                  <h2 className="text-4xl font-bold text-gradient mb-3 flex items-center gap-3" data-testid="text-section-title-hardskills">
-                    <Code className="w-8 h-8" />
-                    HardSkills
-                  </h2>
-                  <p className="text-xl text-muted-foreground" data-testid="text-section-description-hardskills">
-                    Habilidades técnicas e conhecimentos específicos
-                  </p>
-                </div>
-
-                <div className="space-y-6">
-                  {hardSkills.map((skill, index) => (
-                    <ModernSkillCard 
-                      key={skill.id} 
-                      skill={skill} 
-                      index={index}
-                    />
-                  ))}
-                </div>
-              </section>
+              <SkillSection
+                title="Hard Skills"
+                description="Habilidades técnicas e conhecimentos específicos"
+                skills={hardSkills}
+                icon="cogs"
+                iconColor="text-accent"
+              />
             )}
           </div>
         </main>
 
-        {/* Footer */}
-        <footer className="container mx-auto px-6 py-16">
-          <div className="glass-card rounded-3xl p-12 text-center max-w-2xl mx-auto">
-            <h3 className="text-2xl font-bold text-gradient mb-4">
-              Portfolio Profissional
-            </h3>
-            <p className="text-muted-foreground mb-8">
-              Desenvolvedor de Software focado em excelência técnica e crescimento contínuo
-            </p>
-            
-            <div className="flex justify-center gap-6">
-              {[
-                { icon: Github, href: "#", label: "GitHub" },
-                { icon: Linkedin, href: "#", label: "LinkedIn" },
-                { icon: Mail, href: "#", label: "Email" },
-              ].map((social, index) => {
-                const IconComponent = social.icon;
-                return (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    className="nav-pill p-4 rounded-2xl hover:scale-110 transition-transform"
-                    data-testid={`link-${social.label.toLowerCase()}`}
-                    style={{ animationDelay: `${index * 0.1}s` }}
-                  >
-                    <IconComponent className="w-6 h-6" />
-                  </a>
-                );
-              })}
+        <footer className="container mx-auto px-6 py-8 text-center">
+          <div className="border-t border-slate-600/30 pt-8">
+            <p className="text-slate-400">Portfolio Profissional - Desenvolvedor de Software</p>
+            <div className="flex justify-center space-x-6 mt-4">
+              <a href="#" className="text-slate-400 hover:text-secondary transition-colors" data-testid="link-github">
+                <i className="fab fa-github text-xl"></i>
+              </a>
+              <a href="#" className="text-slate-400 hover:text-secondary transition-colors" data-testid="link-linkedin">
+                <i className="fab fa-linkedin text-xl"></i>
+              </a>
+              <a href="#" className="text-slate-400 hover:text-secondary transition-colors" data-testid="link-email">
+                <i className="fas fa-envelope text-xl"></i>
+              </a>
             </div>
           </div>
         </footer>
